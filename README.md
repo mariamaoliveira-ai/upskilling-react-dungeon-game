@@ -63,6 +63,7 @@ npm run preview
 
 ```bash
 cd frontend
+npm run lint       # Check source files for lint errors
 npm test          # Run once
 npm run test:watch  # Watch mode
 ```
@@ -103,7 +104,7 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and 
 1. **Unit Tests Job** (`unit-tests`)
    - Checks out code
    - Installs Node 20
-   - Runs `npm ci && npm test` in `frontend/`
+   - Runs `npm ci`, `npm run lint`, and `npm test` in `frontend/`
 
 2. **E2E Tests Job** (`e2e-tests`)
    - Runs after unit tests pass
