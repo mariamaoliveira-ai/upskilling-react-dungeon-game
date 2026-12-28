@@ -117,7 +117,7 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and 
 ## Tech Stack
 
 **Frontend:**
-- React 18
+- React 19.3.1
 - Vite
 - Tailwind CSS
 - Framer Motion
