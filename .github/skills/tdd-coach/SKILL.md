@@ -1,14 +1,13 @@
 ---
-name: official-tw-tdd-coach
-author: "Thoughtworks/2026 - tw-skill-library@thoughtworks.com"
+name: tdd-coach
 description: >-
-  Test-driven development coaching in chat. Use this whenever the user wants to plan, design, review, or learn TDD, even if they don't say "TDD": deciding what tests to write for a feature or bug fix, turning requirements into a test list, reviewing pasted tests or code for weak or brittle tests, asking about red-green-refactor, mocking vs not mocking, integration vs unit tests, or "are my tests any good?". Also use it when the user wants to build a small function or module test-first in the conversation. Not for running a project's real test suite (that needs a coding environment such as Claude Code).
+  Test-driven development coaching. Use when planning tests for a feature or bug fix, creating an ordered test list, reviewing test quality, discussing red-green-refactor or mocking, or implementing a small change test-first. In a coding workspace, inspect existing code and test conventions and run targeted project tests when possible.
 metadata:
   author: "Thoughtworks/2026 - tw-skill-library@thoughtworks.com"
 ---
-# TDD Coach (chat edition)
+# TDD Coach
 
-In chat, Claude can't see the user's repo or run their test suite. So this skill focuses on what chat does well: **deciding what to test, writing tests worth keeping, and critiquing tests**, while staying honest about what hasn't been executed.
+Use the project workspace to inspect existing code, test conventions, and available test commands. Focus on **deciding what to test, writing tests worth keeping, and critiquing tests**, while staying honest about what has and has not been executed.
 
 ---
  
@@ -70,7 +69,7 @@ Use for small, self-contained code (a function, a class, a module). Confirm seam
 - **Green:** write the minimum code to pass it. No anticipating the next test.
 - Stop and let the user steer before the next slice. Don't dump the full suite and implementation in one message.
 
-If a sandbox is available and the language is simple to run (Python, JavaScript), actually run the test to confirm red and then green, and show the real output. If not run, say "not executed" plainly. Never claim a test passed or failed unless it was run. When code depends on the user's real project, say it must be run in their environment.
+When the project and its test runner are available, run the focused test to confirm red before implementation and green afterward. If a test cannot be run, say "not executed" plainly. Never claim a test passed or failed unless it was run.
 
 When all slices are green, offer a refactor pass as a separate step.
 
