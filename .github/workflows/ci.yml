@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    name: Unit Tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Run unit tests
+        run: npm test
+        working-directory: frontend
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+    name: E2E Tests
+    needs: unit-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build and start frontend container
+        run: docker compose up -d --build
+
+      - name: Wait for frontend to be ready
+        run: |
+          max_attempts=30
+          attempt=1
+          until curl -sf http://localhost:8080/ > /dev/null || [ $attempt -eq $max_attempts ]; do
+            echo "Waiting for frontend to be ready... (attempt $attempt/$max_attempts)"
+            sleep 2
+            attempt=$((attempt + 1))
+          done
+          if [ $attempt -eq $max_attempts ]; then
+            echo "Frontend did not become ready in time"
+            exit 1
+          fi
+          echo "Frontend is ready"
+
+      - name: Install Cypress dependencies
+        run: npm ci
+        working-directory: e2e
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+        working-directory: e2e
+        env:
+          CYPRESS_BASE_URL: http://localhost:8080
+
+      - name: Upload Cypress artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: |
+            e2e/cypress/screenshots/
+            e2e/cypress/videos/
+          retention-days: 7
+
+      - name: Tear down containers
+        if: always()
+        run: docker compose down
