@@ -6,6 +6,6 @@ describe('Dungeon Deck Smoke Tests', () => {
 
   it('renders with dark background styling', () => {
     cy.visit('/');
-    cy.get('body').should('have.class', 'bg-slate-950');
+    cy.get('#root > div').should('have.class', 'bg-slate-950');
   });
 });
