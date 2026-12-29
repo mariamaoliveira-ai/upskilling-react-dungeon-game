@@ -1,7 +1,5 @@
-export default function BlackjackTableTest() {
-  return (
-    <div>
-      Blackjack Table Test
-    </div>
-  );
-}
+import { describe, it } from 'vitest';
+
+describe('BlackjackTable', () => {
+  it.todo('renders the table');
+});
