@@ -26,7 +26,9 @@ describe('BettingPanel', () => {
     const user = userEvent.setup();
     render(<BettingPanel balance={500} />);
 
-    await user.type(screen.getByRole('spinbutton', { name: /bet/i }), '5');
+    const betInput = screen.getByRole('spinbutton', { name: /bet/i });
+    await user.clear(betInput);
+    await user.type(betInput, '5');
 
     expect(screen.getByText('Bet must be at least 10 chips.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /deal cards/i })).toBeDisabled();
@@ -36,7 +38,9 @@ describe('BettingPanel', () => {
     const user = userEvent.setup();
     render(<BettingPanel balance={100} />);
 
-    await user.type(screen.getByRole('spinbutton', { name: /bet/i }), '150');
+    const betInput = screen.getByRole('spinbutton', { name: /bet/i });
+    await user.clear(betInput);
+    await user.type(betInput, '150');
 
     expect(screen.getByText('Bet exceeds available balance.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /deal cards/i })).toBeDisabled();
@@ -46,7 +50,9 @@ describe('BettingPanel', () => {
     const user = userEvent.setup();
     render(<BettingPanel balance={100} />);
 
-    await user.type(screen.getByRole('spinbutton', { name: /bet/i }), '50');
+    const betInput = screen.getByRole('spinbutton', { name: /bet/i });
+    await user.clear(betInput);
+    await user.type(betInput, '50');
 
     expect(screen.queryByText('Bet must be at least 10 chips.')).not.toBeInTheDocument();
     expect(screen.queryByText('Bet exceeds available balance.')).not.toBeInTheDocument();
