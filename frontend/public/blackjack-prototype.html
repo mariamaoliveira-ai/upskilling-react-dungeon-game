@@ -36,6 +36,7 @@
     header { min-height: 96px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
     .brand-mark { color: var(--gold); font-size: 31px; }
+    .brand-name { font: 18px Georgia, serif; }
     .navigation-menu { position: relative; }
     .navigation-menu summary { cursor: pointer; color: var(--gold); font-size: 24px; list-style: none; padding: 8px; }
     .navigation-menu summary::-webkit-details-marker { display: none; }
@@ -57,6 +58,7 @@
     .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; padding: 34px 0 46px; }
     .hero h1 { margin: 22px 0; }
     .hero h1 em { color: var(--gold); font-weight: normal; }
+    .hero p { color: var(--muted); }
     .hero .actions { margin: 30px 0 20px; }
     .vault-art { position: relative; height: 410px; display: grid; place-items: center; overflow: hidden; }
     .arch { position: absolute; inset: 12px 35px 0; border: 1px solid #d8b66a45; border-radius: 190px 190px 0 0; background: radial-gradient(ellipse at center, #6c7f4230, transparent 68%), repeating-linear-gradient(0deg, transparent 0 53px, #d8b66a08 54px 55px); }
@@ -86,9 +88,10 @@
     .playing-card.back::before { content: ""; position: absolute; inset: 6px; border: 1px solid #d8b66a80; border-radius: 2px; }
     .playing-card.back .card-symbol { color: var(--gold); font-size: 32px; }
     .empty-card { width: 91px; height: 130px; border: 1px dashed #ffffff24; border-radius: 6px; display: grid; place-items: center; color: #ffffff30; font: 30px Georgia, serif; }
-    .table-inscription { border-top: 1px solid #ffffff15; }
+    .table-inscription { border-top: 1px solid #ffffff15; border-bottom: 1px solid #ffffff15; padding: 12px 0; text-align: center; color: var(--muted); font-size: 12px; }
     .table-actions { display: flex; gap: 10px; justify-content: center; padding-top: 2px; }
-    .table-actions .btn { min-width: 105px; }
+    .table-actions .btn { min-width: 105px; flex-direction: column; gap: 4px; }
+    .action-hint { font-size: 10px; font-weight: normal; opacity: .8; }
     .turn-note { text-align: center; color: #afc5b5; font-size: 10px; margin: 15px 0 0; }
     .sidebar { display: grid; gap: 16px; }
     .sidebar .panel { padding: 23px; }
@@ -171,6 +174,7 @@
     <header>
       <a class="brand" href="#/" aria-label="The Twenty-One Vault home">
         <span class="brand-mark" aria-hidden="true">♠</span>
+        <span class="brand-name">Dungeon Blackjack</span>
       </a>
       <details id="navigation-menu" class="navigation-menu">
         <summary aria-label="Menu" title="Menu">☰</summary>
@@ -219,6 +223,7 @@
       return `<section class="hero">
         <div>
           <h1>Blackjack</h1>
+          <p>Beat the dealer. Stay at 21 or below.</p>
           <div class="actions"><a href="#/play" class="btn primary">Play</a><a href="#/rules" class="btn">Rules</a></div>
         </div>
         <div class="vault-art" aria-label="An ace and king before the archway of the vault" role="img">
@@ -265,14 +270,14 @@
         + `<div class="table-layout">
           <section class="game-table" aria-label="Blackjack table">
             <div class="hand"><div class="hand-label">Dealer <span class="score">${dealerScore}</span></div><div class="cards">${dealerCards}</div></div>
-            <div class="table-inscription"></div>
-            <div class="hand"><div class="hand-label">You <span class="score">${playerScore}</span></div><div class="cards">${playerCards}</div></div>
-            ${player ? `<div class="table-actions"><button class="btn primary" data-action="hit" ${playerHit ? 'disabled' : ''}>Hit</button><button class="btn" data-action="stand">Stand</button><button class="btn" data-action="double" ${playerHit || selectedBet > 250 ? 'disabled' : ''}>Double</button></div>` : ''}
-            ${player || dealer ? `<p class="turn-note">${player ? 'Your turn' : 'Dealer’s turn'}</p>` : ''}
+            <div class="table-inscription">Beat the dealer. Stay at 21 or below.</div>
+            <div class="hand"><div class="hand-label">Your hand <span class="score">${playerScore}</span></div><div class="cards">${playerCards}</div></div>
+            ${player ? `<div class="table-actions"><button class="btn primary" data-action="hit" aria-label="Hit" aria-describedby="hit-hint" ${playerHit ? 'disabled' : ''}>Hit<small id="hit-hint" class="action-hint">Take a card</small></button><button class="btn" data-action="stand" aria-label="Stand" aria-describedby="stand-hint">Stand<small id="stand-hint" class="action-hint">Keep your hand</small></button><button class="btn" data-action="double" aria-label="Double" aria-describedby="double-hint" ${playerHit || selectedBet > 250 ? 'disabled' : ''}>Double<small id="double-hint" class="action-hint">2× bet · 1 card</small></button></div>` : ''}
+            ${!result ? `<p class="turn-note">${betting ? 'Place your bet to begin.' : player ? 'Your turn' : 'Dealer draws to 17.'}</p>` : ''}
           </section>
           <aside class="sidebar">
             <section class="panel"><div class="eyebrow">BALANCE</div><div class="balance">${balance} <small>chips</small></div><div class="divider"></div>
-              ${betting ? `<form id="bet-form"><label for="bet">Bet <span class="tiny">(10–500)</span></label><input id="bet" name="bet" type="number" min="10" max="500" step="1" value="${selectedBet}" required aria-describedby="bet-error"><p id="bet-error" class="form-error" role="alert"></p><button class="btn primary full" type="submit">Deal</button></form>` : `<div class="detail-row"><span>Bet</span><strong>${activeBet}</strong></div>${dealer ? '<button class="btn primary full" data-action="resolve">Result</button>' : result ? '<button class="btn primary full" data-action="open-result">Result</button>' : ''}`}
+              ${betting ? `<form id="bet-form"><label for="bet">Bet <span class="tiny">(10–500 chips)</span></label><input id="bet" name="bet" type="number" min="10" max="500" step="1" value="${selectedBet}" required aria-describedby="bet-error"><p id="bet-error" class="form-error" role="alert"></p><button class="btn primary full" type="submit">Deal cards</button></form>` : `<div class="detail-row"><span>Bet</span><strong>${activeBet}</strong></div>${dealer ? '<button class="btn primary full" data-action="resolve">Show result</button>' : result ? '<button class="btn primary full" data-action="open-result">View result</button>' : ''}`}
             </section>
           </aside>
         </div>`;
