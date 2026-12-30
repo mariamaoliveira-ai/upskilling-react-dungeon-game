@@ -14,8 +14,12 @@ export default function GamePage() {
     const [gameState, setGameState] = useState<GameState>(GameState.Initial);
     const [playerHand, setPlayerHand] = useState<Card[]>([]);
     const [dealerHand, setDealerHand] = useState<Card[]>([]);
+    const [bet, setBet] = useState<number>(10);
+    const [balance, setBalance] = useState<number>(INITIAL_BALANCE);
 
     const handlePlaceBet = (bet: number) => {
+        setBet(bet);
+        setBalance((prevBalance) => prevBalance - bet);
         setGameState(GameState.PlayerTurn);
         const playerCards = [deck.draw(), deck.draw()];
         const dealerCards = [deck.draw(), deck.draw()];
@@ -38,8 +42,9 @@ export default function GamePage() {
                     </div>
                     <div className="lg:col-span-4">
                         <BettingPanel
+                            bet={bet}
                             gameState={gameState}
-                            balance={INITIAL_BALANCE}
+                            balance={balance}
                             onPlaceBet={handlePlaceBet}
                             onViewResult={handleViewResult}
                         />

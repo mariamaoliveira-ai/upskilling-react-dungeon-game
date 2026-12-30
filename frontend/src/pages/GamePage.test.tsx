@@ -47,11 +47,15 @@ describe('GamePage', () => {
   });
 
   describe('start the game and play the player turn', () => {
-     it('deals two cards each and shows Hit/Stand/Double down after a valid bet (playerTurn)', async () => {
+    it('deals two cards each and shows Hit/Stand/Double down after a valid bet (playerTurn)', async () => {
       render(<GamePage />);
 
-      await userEvent.click(screen.getByRole('button', { name: 'Deal cards' }));
+      const betInput = screen.getByRole('spinbutton', { name: /bet/i });
+      await userEvent.clear(betInput);
+      await userEvent.type(betInput, '50');
+      await userEvent.click(screen.getByRole('button', { name: /deal cards/i }));
 
+      expect(screen.getByText('450')).toBeVisible();
       expect(screen.getByText('Your turn.')).toBeVisible();
       expect(screen.queryByText('Place your bet to begin.')).not.toBeInTheDocument();
 
@@ -71,7 +75,7 @@ describe('GamePage', () => {
 
   // GamePage currently hardcodes gameState="initial"; enable these once state is wired up.
   describe('later states', () => {
-   
+
     it.todo('reveals the dealer hand and hides player actions after Stand (dealerTurn)');
     it.todo('shows the outcome and lets the player start a new round (gameOver)');
     it.todo('deducts the bet from the balance when cards are dealt');

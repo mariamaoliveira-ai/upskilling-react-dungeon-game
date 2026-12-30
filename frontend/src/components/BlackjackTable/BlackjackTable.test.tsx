@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { describe, expect, it } from 'vitest';
 import BlackjackTable from './BlackjackTable';
@@ -59,6 +60,23 @@ describe('BlackjackTable', () => {
 
     const [dealerCards] = screen.getAllByLabelText('Cards');
     expect(within(dealerCards).getByText('♜')).toBeVisible();
+  });
+
+  it('opens the result dialog when the player clicks Hit', async () => {
+    render(
+      <BlackjackTable
+        gameState={GameState.PlayerTurn}
+        playerHand={[]}
+        dealerHand={[]}
+      />,
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hit' }));
+
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Push.' })).toBeVisible();
   });
 
   it('reveals all dealer cards and hides player actions during the dealer turn', () => {
