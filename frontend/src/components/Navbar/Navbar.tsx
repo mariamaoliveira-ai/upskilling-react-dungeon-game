@@ -26,7 +26,7 @@ export default function Navbar() {
       </header>
       {isMenuOpen && (
         <aside
-          className={`fixed top-0 right-0 h-full w-64 bg-[#141e19] border-l border-white/10 p-6 z-50 transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+          className={`fixed top-0 right-0 h-full w-64 bg-[#141e19] border-l border-white/10 p-6 z-50 shadow-[-12px_0_32px_rgba(0,0,0,0.55)] transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <nav aria-label="Navigation menu">
             <div className="flex justify-end">
               <button onClick={handleOpenMenu} aria-label="Close menu" className="font-serif text-2xl text-[#d8b66a] mb-4">×</button>
