@@ -2,10 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { describe, expect, it } from 'vitest';
 import BlackjackTable from './BlackjackTable';
+import { GameState } from '../../game/types';
 
 describe('BlackjackTable', () => {
   it('shows two empty card slots for each hand before the game begins', () => {
-    render(<BlackjackTable gameState="initial" playerHand={[]} dealerHand={[]} />);
+    render(<BlackjackTable gameState={GameState.Initial} playerHand={[]} dealerHand={[]} />);
 
     expect(screen.getByText('Beat the dealer. Stay at 21 or below.')).toBeVisible();
     expect(screen.getByText('Place your bet to begin.')).toBeVisible();
@@ -33,7 +34,7 @@ describe('BlackjackTable', () => {
   it('shows player actions and keeps one dealer card face down during the player turn', () => {
     render(
       <BlackjackTable
-        gameState="playerTurn"
+        gameState={GameState.PlayerTurn}
         playerHand={[
           { suit: 'hearts', rank: 'Q', turned: true }, 
           { suit: 'diamonds', rank: '5', turned: true }
@@ -63,7 +64,7 @@ describe('BlackjackTable', () => {
   it('reveals all dealer cards and hides player actions during the dealer turn', () => {
     render(
       <BlackjackTable
-        gameState="dealerTurn"
+        gameState={GameState.DealerTurn}
         playerHand={[
           { suit: 'hearts', rank: 'Q', turned: true }, 
           { suit: 'diamonds', rank: '5', turned: true }

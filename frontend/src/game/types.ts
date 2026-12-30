@@ -4,4 +4,11 @@ export type Card = {
   turned: boolean;
 };
 
-export type GameState = "initial" | "playerTurn" | "dealerTurn" | "gameOver";
+export enum GameState {
+  Initial = "initial",
+  PlayerTurn = "playerTurn",
+  DealerTurn = "dealerTurn",
+  GameOver = "gameOver",
+}
+
+

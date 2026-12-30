@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { describe, expect, it } from 'vitest';
@@ -46,9 +46,32 @@ describe('GamePage', () => {
     });
   });
 
+  describe('start the game and play the player turn', () => {
+     it('deals two cards each and shows Hit/Stand/Double down after a valid bet (playerTurn)', async () => {
+      render(<GamePage />);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Deal cards' }));
+
+      expect(screen.getByText('Your turn.')).toBeVisible();
+      expect(screen.queryByText('Place your bet to begin.')).not.toBeInTheDocument();
+
+      const [dealerCards, playerCards] = screen.getAllByLabelText('Cards');
+      const dealerSlots = within(dealerCards).getAllByLabelText('Card slot');
+      const playerSlots = within(playerCards).getAllByLabelText('Card slot');
+      expect(dealerSlots).toHaveLength(2);
+      expect(playerSlots).toHaveLength(2);
+      expect(within(dealerCards).getByText('♜')).toBeVisible();
+      expect(within(playerCards).queryByText('♜')).not.toBeInTheDocument();
+
+      expect(screen.getByRole('button', { name: 'Hit' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Stand' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Double down' })).toBeVisible();
+    });
+  });
+
   // GamePage currently hardcodes gameState="initial"; enable these once state is wired up.
   describe('later states', () => {
-    it.todo('deals two cards each and shows Hit/Stand/Double down after a valid bet (playerTurn)');
+   
     it.todo('reveals the dealer hand and hides player actions after Stand (dealerTurn)');
     it.todo('shows the outcome and lets the player start a new round (gameOver)');
     it.todo('deducts the bet from the balance when cards are dealt');

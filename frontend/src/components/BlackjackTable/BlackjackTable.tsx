@@ -1,19 +1,25 @@
 import HandSection from "./HandSection/HandSection";
-import PlayerOption from "./PlayerOptions/PlayerOptions";
-import type { Card, GameState } from "../../game/types";
+import PlayerOptions, { ButtonOption } from "./PlayerOptions/PlayerOptions";
+import { GameState, type Card } from "../../game/types";
 
+
+const BUTTONS_OPTIONS: ButtonOption[] = [
+  { label: 'Hit', details: 'Take a card' },
+  { label: 'Stand', details: 'Keep your hand' },
+  { label: 'Double down', details: '2× bet · 1 card' }
+];
 
 export default function BlackjackTable({ gameState, playerHand, dealerHand }: { gameState: GameState, playerHand: Card[], dealerHand: Card[] }) {
 
 
   function playerInstructions(gameState: GameState) {
-    if (gameState === "initial") {
+    if (gameState === GameState.Initial) {
       return "Place your bet to begin.";
     }
-    if (gameState === "playerTurn") {
+    if (gameState === GameState.PlayerTurn) {
       return "Your turn.";
     }
-    if (gameState === "dealerTurn") {
+    if (gameState === GameState.DealerTurn) {
       return "Dealer draws to 17.";
     }
   }
@@ -30,9 +36,10 @@ export default function BlackjackTable({ gameState, playerHand, dealerHand }: { 
 
       <HandSection playerTitle="Your hand" cards={playerHand} isDealer={false} />
 
+      {gameState === GameState.PlayerTurn && <PlayerOptions buttonDescription={BUTTONS_OPTIONS} />}
+      
       <p className={tableTextBottomClass}>{playerInstructions(gameState)}</p>
 
-      {gameState === "playerTurn" && <PlayerOption label={['Hit', 'Stand', 'Double down']} />}
     </section>
 
   );

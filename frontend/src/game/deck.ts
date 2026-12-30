@@ -21,7 +21,11 @@ class Deck{
   }
 
   draw() {
-    return this.cards.pop();
+    const card = this.cards.pop();
+    if (!card) {
+      throw new Error("Cannot draw from an empty deck");
+    }
+    return card;
   }
 }
 
