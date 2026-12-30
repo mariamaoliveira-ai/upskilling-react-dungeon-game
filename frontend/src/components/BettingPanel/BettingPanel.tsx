@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { GameState } from '../../game/types';
 
 
-export default function BettingPanel({ balance, onPlaceBet, onViewResult, gameState }: { balance: number, onPlaceBet: (bet: number) => void, onViewResult: () => void, gameState: GameState }) {
+export default function BettingPanel({ balance, bet, onPlaceBet, onViewResult, gameState }: 
+  { balance: number, bet: number, onPlaceBet: (bet: number) => void, onViewResult: () => void, gameState: GameState }) {
 
   const [error, setError] = useState('');
-  const [bet, setBet] = useState<number>(10);
+  const [betInput, setBetInput] = useState<number>(bet);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,7 +18,7 @@ export default function BettingPanel({ balance, onPlaceBet, onViewResult, gameSt
 
   function handleBetChange(event: React.ChangeEvent<HTMLInputElement>) {
     const newBet = Number(event.currentTarget.value);
-    setBet(newBet);
+    setBetInput(newBet);
     if (newBet < 10) {
       setError('Bet must be at least 10 chips.');
       return;
@@ -39,7 +40,7 @@ export default function BettingPanel({ balance, onPlaceBet, onViewResult, gameSt
       return (
         <form onSubmit={handleSubmit}>
           <label htmlFor="bet" className="block mb-2 text-[#a0afa4] text-xs">Bet (10–500 chips)</label>
-          <input onChange={handleBetChange} defaultValue={10} type="number" id="bet" name="bet"
+          <input onChange={handleBetChange} value={betInput} type="number" id="bet" name="bet"
             className="block w-full border border-solid border-[#d8b66a30] bg-[#101b18] rounded-md p-4 bg-[#182621] font-bold" />
           <div className="h-6 my-2">
             {error && <p className="text-red-500 text-xs">{error}</p>}
