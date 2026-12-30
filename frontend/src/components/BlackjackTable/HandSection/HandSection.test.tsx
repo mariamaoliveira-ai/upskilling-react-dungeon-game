@@ -5,10 +5,10 @@ import HandSection from './HandSection';
 
 describe('HandSection', () => {
     it('shows the player details, an two empty slots', () => {
-        render(<HandSection playerTitle="Alex" score={0}  cards={[]} />);
+        render(<HandSection playerTitle="Alex"  cards={[]} />);
 
         expect(screen.getByText('Alex')).toBeVisible();
-        expect(screen.getByText('Score: 0')).toBeVisible();
+        expect(screen.getByText('0')).toBeVisible();
 
         const cards = screen.getByLabelText('Cards');
         const slots = within(cards).getAllByLabelText('Card slot');
@@ -21,10 +21,10 @@ describe('HandSection', () => {
     });
 
     it('shows the player details and one not dealt slot and one dealt card', () => {
-        render(<HandSection playerTitle="Alex" score={10}  cards={[{ suit: "hearts", rank: "Q" }]} />);
+        render(<HandSection playerTitle="Alex"  cards={[{ suit: "hearts", rank: "Q" }]} />);
 
         expect(screen.getByText('Alex')).toBeVisible();
-        expect(screen.getByText('Score: 10')).toBeVisible();
+        expect(screen.getByText('10 + ?')).toBeVisible();
 
         const cards = screen.getByLabelText('Cards');
         const slots = within(cards).getAllByLabelText('Card slot');
@@ -43,7 +43,6 @@ describe('HandSection', () => {
         render(
             <HandSection
                 playerTitle="Alex"
-                score={18}
                 cards={[
                     { suit: 'hearts', rank: 'Q' },
                     { suit: 'spades', rank: '8' },
@@ -52,7 +51,7 @@ describe('HandSection', () => {
         );
 
         expect(screen.getByText('Alex')).toBeVisible();
-        expect(screen.getByText('Score: 18')).toBeVisible();
+        expect(screen.getByText('18')).toBeVisible();
 
         const cards = within(screen.getByLabelText('Cards')).getAllByLabelText('Card slot');
         expect(cards).toHaveLength(2);
