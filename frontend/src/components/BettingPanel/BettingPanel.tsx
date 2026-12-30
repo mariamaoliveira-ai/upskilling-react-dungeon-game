@@ -55,7 +55,7 @@ export default function BettingPanel({ balance, bet, onPlaceBet, onViewResult, g
         <>
           <div className="flex justify-between text-[#f1e8d2]"><span>Bet</span><strong>{bet}</strong></div>
           {gameState === GameState.DealerTurn && (
-            <button onClick={handleViewResult} className={btnClass}>
+            <button onClick={handleViewResult} className={`${btnClass} mt-4`}>
               View result
             </button>
           )}

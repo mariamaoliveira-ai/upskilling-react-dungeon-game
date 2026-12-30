@@ -1,13 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import BlackjackTable from './BlackjackTable';
 import { GameState } from '../../game/types';
 
 describe('BlackjackTable', () => {
   it('shows two empty card slots for each hand before the game begins', () => {
-    render(<BlackjackTable gameState={GameState.Initial} playerHand={[]} dealerHand={[]} />);
+    render(<BlackjackTable gameState={GameState.Initial} playerHand={[]} dealerHand={[]} onPlayerAction={vi.fn()} />);
 
     expect(screen.getByText('Beat the dealer. Stay at 21 or below.')).toBeVisible();
     expect(screen.getByText('Place your bet to begin.')).toBeVisible();
@@ -44,6 +44,7 @@ describe('BlackjackTable', () => {
           { suit: 'clubs', rank: '8', turned: true },
           { suit: 'spades', rank: 'A', turned: false },
         ]}
+        onPlayerAction={vi.fn()}
       />,
     );
 
@@ -62,22 +63,6 @@ describe('BlackjackTable', () => {
     expect(within(dealerCards).getByText('♜')).toBeVisible();
   });
 
-  it('opens the result dialog when the player clicks Hit', async () => {
-    render(
-      <BlackjackTable
-        gameState={GameState.PlayerTurn}
-        playerHand={[]}
-        dealerHand={[]}
-      />,
-    );
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Hit' }));
-
-    expect(screen.getByRole('dialog')).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Push.' })).toBeVisible();
-  });
 
   it('reveals all dealer cards and hides player actions during the dealer turn', () => {
     render(
@@ -91,6 +76,7 @@ describe('BlackjackTable', () => {
           { suit: 'clubs', rank: '8', turned: true },
           { suit: 'spades', rank: '10', turned: true },
         ]}
+        onPlayerAction={vi.fn()}
       />,
     );
 

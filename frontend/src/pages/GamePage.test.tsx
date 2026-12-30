@@ -47,7 +47,7 @@ describe('GamePage', () => {
   });
 
   describe('start the game and play the player turn', () => {
-    it('deals two cards each and shows Hit/Stand/Double down after a valid bet (playerTurn)', async () => {
+    it('starts the player turn immediately after a valid bet', async () => {
       render(<GamePage />);
 
       const betInput = screen.getByRole('spinbutton', { name: /bet/i });
@@ -56,6 +56,7 @@ describe('GamePage', () => {
       await userEvent.click(screen.getByRole('button', { name: /deal cards/i }));
 
       expect(screen.getByText('450')).toBeVisible();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.getByText('Your turn.')).toBeVisible();
       expect(screen.queryByText('Place your bet to begin.')).not.toBeInTheDocument();
 
@@ -71,9 +72,52 @@ describe('GamePage', () => {
       expect(screen.getByRole('button', { name: 'Stand' })).toBeVisible();
       expect(screen.getByRole('button', { name: 'Double down' })).toBeVisible();
     });
+
+    it('shows the another card after the user clicks hit', async () => {
+      render(<GamePage />);
+
+      await userEvent.click(screen.getByRole('button', { name: /deal cards/i }));
+
+      const playerCards = screen.getAllByLabelText('Cards')[1];
+      const playerSlots = within(playerCards).getAllByLabelText('Card slot');
+      const initialCardCount = playerSlots.length;
+
+      await userEvent.click(screen.getByRole('button', { name: 'Hit' }));
+
+      const updatedPlayerSlots = within(playerCards).getAllByLabelText('Card slot');
+      expect(updatedPlayerSlots).toHaveLength(initialCardCount + 1);
+    });
+
+    it('show new card after double down', async () => {
+      render(<GamePage />);
+
+      await userEvent.click(screen.getByRole('button', { name: /deal cards/i }));
+
+      const playerCards = screen.getAllByLabelText('Cards')[1];
+      const playerSlots = within(playerCards).getAllByLabelText('Card slot');
+      const initialCardCount = playerSlots.length;
+
+      await userEvent.click(screen.getByRole('button', { name: 'Double down' }));
+
+      const updatedPlayerSlots = within(playerCards).getAllByLabelText('Card slot');
+      expect(updatedPlayerSlots).toHaveLength(initialCardCount + 1);
+
+      expect(screen.getByText('Dealer draws to 17.')).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Hit' })).not.toBeInTheDocument();
+    });
+
+
+    it('enters the dealer turn immediately after Stand', async () => {
+      render(<GamePage />);
+
+      await userEvent.click(screen.getByRole('button', { name: /deal cards/i }));
+      await userEvent.click(screen.getByRole('button', { name: 'Stand' }));
+
+      expect(screen.getByText('Dealer draws to 17.')).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Hit' })).not.toBeInTheDocument();
+    });
   });
 
-  // GamePage currently hardcodes gameState="initial"; enable these once state is wired up.
   describe('later states', () => {
 
     it.todo('reveals the dealer hand and hides player actions after Stand (dealerTurn)');

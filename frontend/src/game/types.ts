@@ -11,4 +11,8 @@ export enum GameState {
   GameOver = "gameOver",
 }
 
+export type PlayerAction = "hit" | "stand" | "doubleDown";
+
+export type TurnOutcome = "playerBlackjack" | "dealerBlackjack" | "push" | "playerWin" | "dealerWin" | "bust" | "ongoingPlayerTurn" | "ongoingDealerTurn";
+
 
