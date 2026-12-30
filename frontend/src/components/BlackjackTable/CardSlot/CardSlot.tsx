@@ -1,4 +1,4 @@
-import type { Card } from "../types";
+import type { Card } from "../../../game/types";
 
 const cardBaseClassName = "w-[91px] h-[130px] rounded-md border font-serif shrink-0 shadow-[0_6px_14px_#0003] text-left";
 const BLACK_SUIT_COLOR = "#263b31";

@@ -1,6 +1,6 @@
 import CardSlot from "../CardSlot/CardSlot";
-import type { Card } from "../types";
-import CalculateScore from "../calculateScore";
+import type { Card } from "../../../game/types";
+import CalculateScore from "../../../game/calculateScore";
 
 export default function HandSection({ playerTitle, cards, isDealer }: { playerTitle: string, cards: Card[], isDealer: boolean }) {
 

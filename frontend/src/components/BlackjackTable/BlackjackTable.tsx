@@ -1,6 +1,6 @@
 import HandSection from "./HandSection/HandSection";
 import PlayerOption from "./PlayerOptions/PlayerOptions";
-import type { Card, GameState } from "./types";
+import type { Card, GameState } from "../../game/types";
 
 
 export default function BlackjackTable({ gameState, playerHand, dealerHand }: { gameState: GameState, playerHand: Card[], dealerHand: Card[] }) {

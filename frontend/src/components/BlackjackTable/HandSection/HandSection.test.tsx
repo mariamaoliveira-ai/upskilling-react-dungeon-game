@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '@testing-library/jest-dom';
 import HandSection from './HandSection';
-import type { Card } from '../types';
+import type { Card } from '../../../game/types';
 
 describe('HandSection', () => {
     it('shows the player details, an two empty slots', () => {
