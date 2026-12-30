@@ -9,7 +9,7 @@ const handPlayer: Card[] = [{ suit: "spades", rank: "A", turned: true } as Card,
 
 export default function App() {
   return (
-    <div className="text-white font-sans bg-[#111815] min-h-screen p-12">
+    <div className="text-white font-sans bg-[#111815] min-h-screen px-12">
       <Navbar />
       <main className=" py-8 mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
