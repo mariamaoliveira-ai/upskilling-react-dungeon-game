@@ -1,4 +1,7 @@
 export type Card = {
   suit: "spades" | "hearts" | "diamonds" | "clubs";
   rank: "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";
+  turned: boolean;
 };
+
+export type GameState = "initial" | "playerTurn" | "dealerTurn" | "gameOver";

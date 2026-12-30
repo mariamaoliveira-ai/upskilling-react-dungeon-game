@@ -4,7 +4,7 @@ const cardBaseClassName = "w-[91px] h-[130px] rounded-md border font-serif shrin
 const BLACK_SUIT_COLOR = "#263b31";
 const RED_SUIT_COLOR = "#a34739";
 
-export default function CardSlot({ isTurned = true, card }: { card: Card | null, isTurned?: boolean }) {
+export default function CardSlot({ card }: { card: Card | null }) {
 
     function returnEmptyCard() {
 
@@ -51,9 +51,9 @@ export default function CardSlot({ isTurned = true, card }: { card: Card | null,
 
     return (
         <>
-            {isTurned
-                ? card ? returnCard(card) : returnEmptyCard()
-                : returnNotTurnedCard()}
+            {card
+                ? card.turned ? returnCard(card) : returnNotTurnedCard()
+                : returnEmptyCard()}
         </>
     );
 }

@@ -1,9 +1,14 @@
+import type { Card } from "./types";
+
 class CalculateScore {
-    static calculate(cards: { suit: string, rank: string }[]): number {
+    static calculate(cards: Card[]): number {
         let score = 0;
         let aceCount = 0;
 
         for (const card of cards) {
+            if (!card.turned) {
+                continue;
+            }
             if (card.rank === 'A') {
                 score += 11;
                 aceCount++;

@@ -2,13 +2,14 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '@testing-library/jest-dom';
 import HandSection from './HandSection';
+import type { Card } from '../types';
 
 describe('HandSection', () => {
     it('shows the player details, an two empty slots', () => {
-        render(<HandSection playerTitle="Alex"  cards={[]} />);
+        render(<HandSection playerTitle="Alex" cards={[]} isDealer={false} />);
 
         expect(screen.getByText('Alex')).toBeVisible();
-        expect(screen.getByText('0')).toBeVisible();
+        expect(screen.getByText('—')).toBeVisible();
 
         const cards = screen.getByLabelText('Cards');
         const slots = within(cards).getAllByLabelText('Card slot');
@@ -21,10 +22,13 @@ describe('HandSection', () => {
     });
 
     it('shows the player details and one not dealt slot and one dealt card', () => {
-        render(<HandSection playerTitle="Alex"  cards={[{ suit: "hearts", rank: "Q" }]} />);
+        const card1: Card = { suit: 'hearts', rank: 'Q', turned: true };
+        const card2: Card = { suit: 'spades', rank: 'A', turned: false };
+
+        render(<HandSection playerTitle="Alex" cards={[card1, card2]} isDealer={false} />);
 
         expect(screen.getByText('Alex')).toBeVisible();
-        expect(screen.getByText('10 + ?')).toBeVisible();
+        expect(screen.getByText('10')).toBeVisible();
 
         const cards = screen.getByLabelText('Cards');
         const slots = within(cards).getAllByLabelText('Card slot');
@@ -39,13 +43,29 @@ describe('HandSection', () => {
         expect(dealtCard).toHaveStyle({ color: '#a34739' });
     });
 
+    it('shows a question mark for the dealer when a card is face down', () => {
+        render(
+            <HandSection
+                playerTitle="Dealer"
+                isDealer={true}
+                cards={[
+                    { suit: 'hearts', rank: 'Q', turned: true },
+                    { suit: 'spades', rank: 'A', turned: false },
+                ]}
+            />,
+        );
+
+        expect(screen.getByText('10 + ?')).toBeVisible();
+    });
+
     it('shows two dealt cards', () => {
         render(
             <HandSection
                 playerTitle="Alex"
+                isDealer={false}
                 cards={[
-                    { suit: 'hearts', rank: 'Q' },
-                    { suit: 'spades', rank: '8' },
+                    { suit: 'hearts', rank: 'Q', turned: true },
+                    { suit: 'spades', rank: '8', turned: true },
                 ]}
             />,
         );
