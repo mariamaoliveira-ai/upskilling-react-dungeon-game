@@ -87,10 +87,10 @@ describe('BettingPanel', () => {
   });
 
 
-  it('shows the button to show results when it dealers turn', async () => {
+  it('shows the button to show results when game is over', async () => {
     const user = userEvent.setup();
     const onViewResult = vi.fn();
-    render(<BettingPanel gameState={GameState.DealerTurn} bet={10} balance={500} onPlaceBet={vi.fn()} onViewResult={onViewResult} />);
+    render(<BettingPanel gameState={GameState.GameOver} bet={10} balance={500} onPlaceBet={vi.fn()} onViewResult={onViewResult} />);
 
     expect(screen.getByRole('button', { name: /view result/i })).toBeVisible();
     await user.click(screen.getByRole('button', { name: /view result/i }));
