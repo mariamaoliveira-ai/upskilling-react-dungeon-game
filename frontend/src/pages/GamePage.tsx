@@ -1,32 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import Navbar from '../components/Navbar/Navbar';
 import BlackjackTable from '../components/BlackjackTable/BlackjackTable';
 import BettingPanel from '../components/BettingPanel/BettingPanel';
 import EndGameModal from '../components/Modals/EndGameModal';
-import { GameState, type Card, type PlayerAction } from '../game/types';
+import { GameState, type PlayerAction } from '../game/types';
 import Deck from '../game/deck';
-import { useBlackjack } from '../game/useBlackjack';
 import CalculateScore from '../game/calculateScore';
-
-const INITIAL_BALANCE = 500;
+import { createInitialGameState, gameReducer } from './GameActions';
 
 export default function GamePage() {
-
     const [deck] = useState(() => new Deck());
-
-
-    const { gameState, startRound, stand, endRound, resetRound } = useBlackjack();
-    const [playerHand, setPlayerHand] = useState<Card[]>([]);
-    const [dealerHand, setDealerHand] = useState<Card[]>([]);
-    const [bet, setBet] = useState<number>(10);
-    const [balance, setBalance] = useState<number>(INITIAL_BALANCE);
+    const [state, dispatch] = useReducer(gameReducer, undefined, () =>
+        createInitialGameState()
+    );
+    const { gameState, playerHand, dealerHand, bet, balance } = state;
     const [modalResult, setModalResult] = useState({
         isOpen: false,
         title: '',
         chips: 0,
         playerScore: 0,
         dealerScore: 0,
-        balance: INITIAL_BALANCE,
+        balance: state.balance,
     });
 
     useEffect(() => {
@@ -34,22 +28,41 @@ export default function GamePage() {
             return;
         }
 
-        const timeoutId = setTimeout(handleDealerTurn, 2000);
+        const timeoutId = setTimeout(() => {
+            const revealedHand = dealerHand.map((card) => ({
+                ...card,
+                turned: true,
+            }));
+
+            if (CalculateScore.calculate(revealedHand) >= 17) {
+                dispatch({ type: 'DEALER_DRAW' });
+                return;
+            }
+
+            dispatch({
+                type: 'DEALER_DRAW',
+                payload: { card: deck.draw() },
+            });
+        }, 2000);
 
         return () => clearTimeout(timeoutId);
     }, [dealerHand, gameState]);
 
     const handlePlaceBet = (bet: number) => {
-        setBet(bet);
-        setBalance((prevBalance) => prevBalance - bet);
         deck.reset();
         deck.shuffle();
         const playerCards = [deck.draw(), deck.draw()];
         const dealerCards = [deck.draw(), deck.draw()];
         dealerCards[1] = { ...dealerCards[1], turned: false };
-        setPlayerHand((prevHand) => [...prevHand, ...playerCards]);
-        setDealerHand((prevHand) => [...prevHand, ...dealerCards]);
-        startRound();
+
+        dispatch({
+            type: 'PLACE_BET',
+            payload: {
+                bet,
+                playerHand: playerCards,
+                dealerHand: dealerCards,
+            },
+        });
     };
 
     const handleViewResult = () => {
@@ -93,7 +106,10 @@ export default function GamePage() {
             nextBalance = balance + bet;
         }
 
-        setBalance(nextBalance);
+        dispatch({
+            type: 'SETTLE_ROUND',
+            payload: { balance: nextBalance },
+        });
         setModalResult({
             isOpen: true,
             title,
@@ -106,46 +122,27 @@ export default function GamePage() {
 
     const handlePlayerAction = (action: PlayerAction) => {
         if (action === 'hit') {
-            setPlayerHand((prevHand) => {
-                const nextHand = [...prevHand, deck.draw()];
-                if (CalculateScore.calculate(nextHand) > 21) {
-                    stand();
-                }
-                return nextHand;
+            dispatch({
+                type: 'PLAYER_HIT',
+                payload: deck.draw(),
             });
         }
 
         if (action === 'doubleDown') {
-            setPlayerHand((prevHand) => [...prevHand, deck.draw()]);
-            setBalance((prevBalance) => prevBalance - bet);
-            setBet((prevBet) => prevBet * 2);
-            stand();
+            dispatch({
+                type: 'PLAYER_DOUBLE_DOWN',
+                payload: deck.draw(),
+            });
         }
 
         if (action === 'stand') {
-            stand();
+            dispatch({ type: 'PLAYER_STAND' });
         }
     };
 
     const handleCloseModal = () => {
         setModalResult((prevResult) => ({ ...prevResult, isOpen: false }));
-        setPlayerHand([]);
-        setDealerHand([]);
-        setBet(10);
-        resetRound();
-    };
-
-    const handleDealerTurn = () => {
-        setDealerHand((prevHand) => {
-            const nextHand = prevHand.map((card) => ({ ...card, turned: true }));
-            if (CalculateScore.calculate(nextHand) >= 17) {
-                endRound();
-                return nextHand;
-            }
-
-            const drawnCard = { ...deck.draw(), turned: false };
-            return [...nextHand, drawnCard];
-        });
+        dispatch({ type: 'RESET_ROUND' });
     };
 
     return (
