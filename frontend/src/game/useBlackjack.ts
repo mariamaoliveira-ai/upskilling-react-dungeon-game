@@ -12,9 +12,13 @@ export function useBlackjack() {
     setGameState(GameState.DealerTurn);
   };
 
-  const viewResult = () => {
+  const endRound = () => {
     setGameState(GameState.GameOver);
   };
 
-  return { gameState, startRound, stand, viewResult };
+  const resetRound = () => {
+    setGameState(GameState.Initial);
+  };
+
+  return { gameState, startRound, stand, endRound, resetRound };
 }

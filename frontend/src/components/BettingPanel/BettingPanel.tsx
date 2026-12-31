@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { GameState } from '../../game/types';
 
 
-export default function BettingPanel({ balance, bet, onPlaceBet, onViewResult, gameState }: 
+export default function BettingPanel({ balance, bet, onPlaceBet, onViewResult, gameState }:
   { balance: number, bet: number, onPlaceBet: (bet: number) => void, onViewResult: () => void, gameState: GameState }) {
 
   const [error, setError] = useState('');
@@ -49,19 +49,17 @@ export default function BettingPanel({ balance, bet, onPlaceBet, onViewResult, g
         </form>
       );
     }
+    return (
+      <>
+        <div className="flex justify-between text-[#f1e8d2]"><span>Bet</span><strong>{bet}</strong></div>
+        {(gameState === GameState.GameOver) && (
+          <button onClick={handleViewResult} className={`${btnClass} mt-4`}>
+            View result
+          </button>
+        )}
+      </>
+    );
 
-    if (gameState === GameState.PlayerTurn || gameState === GameState.DealerTurn) {
-      return (
-        <>
-          <div className="flex justify-between text-[#f1e8d2]"><span>Bet</span><strong>{bet}</strong></div>
-          {gameState === GameState.DealerTurn && (
-            <button onClick={handleViewResult} className={`${btnClass} mt-4`}>
-              View result
-            </button>
-          )}
-        </>
-      );
-    }
     return null;
   }
 
